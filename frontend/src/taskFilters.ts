@@ -6,6 +6,7 @@ export type Task = {
   priority: "low" | "normal" | "high";
   due_date: string | null;
   completed: boolean;
+  recurrence: "none" | "daily" | "weekly" | "monthly";
 };
 export type Period = "day" | "week" | "month" | "all" | "overdue" | "undated";
 export type TaskOptions = {

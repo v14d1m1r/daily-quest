@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
 :root {
-  font-family: "DM Sans", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #252e35;
   background: #f6f7f9;
   font-synthesis: none;
   font-weight: 400;
+  accent-color: var(--green);
   --muted: #858b96;
   --green: #39715d;
   --line: #e9ecef;
@@ -30,7 +30,9 @@ button:disabled {
   cursor: not-allowed;
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid #9ccdbb;
   outline-offset: 3px;
 }
@@ -47,7 +49,7 @@ h1,
 h2,
 h3,
 .brand {
-  font-family: Manrope, sans-serif;
+  font-family: inherit;
 }
 button svg {
   flex-shrink: 0;
@@ -249,6 +251,40 @@ button:hover:not(:disabled) {
   color: #858d95;
   font-size: 15px;
 }
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -10px 0 24px;
+}
+.home-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #e3e9e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #5d7165;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.home-action:hover {
+  border-color: #cbd9d0;
+  background: #f7faf8;
+  transform: translateY(-1px);
+}
+.home-action.primary-action {
+  border-color: #47745f;
+  background: #47745f;
+  color: #fff;
+}
+.home-action.primary-action:hover {
+  border-color: #39634f;
+  background: #39634f;
+}
 .date-picker {
   display: flex;
   align-items: center;
@@ -382,7 +418,7 @@ button:hover:not(:disabled) {
   color: #869ca8;
 }
 .big-number {
-  font-family: Manrope, sans-serif;
+  font-family: inherit;
   font-weight: 800;
   letter-spacing: -2px;
   font-size: 44px;
@@ -552,7 +588,7 @@ button:hover:not(:disabled) {
   gap: 14px;
 }
 .week-summary strong {
-  font-family: Manrope, sans-serif;
+  font-family: inherit;
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.8px;
@@ -665,7 +701,7 @@ button:hover:not(:disabled) {
   overflow: hidden;
 }
 .count {
-  font-family: "DM Sans", sans-serif;
+  font-family: inherit;
   display: inline-grid;
   place-items: center;
   background: #f3f5f6;
@@ -1157,6 +1193,19 @@ form .primary {
   }
 }
 @media (max-width: 520px) {
+  .home-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: -8px;
+  }
+  .home-action {
+    justify-content: center;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .home-action:first-child {
+    grid-column: 1 / -1;
+  }
   .sidebar {
     position: fixed;
     bottom: 0;
@@ -1456,6 +1505,11 @@ textarea {
   color: #34473b;
   margin-top: 8px;
   min-width: 0;
+}
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 textarea {
   resize: vertical;

@@ -1,5 +1,4 @@
 import { ThemeToggle } from "./ThemeToggle";
-import { WaterStats } from "./WaterStats";
 import { Tasks } from "./Tasks";
 import { api, ApiError } from "./api";
 import { Meals } from "./Meals";
@@ -386,12 +385,11 @@ function Dashboard({ user }: { user: User }) {
                       : "Tvoja dnevna doza ravnoteže."}
                 <span className="greeting-dot">✳</span>
               </h1>
-              {(view === "meals" || view === "tasks") && (
-                <p>
-                  {view === "meals"
-                    ? "Tvoj dnevnik obroka, u tvom ritmu."
-                    : "Napravi plan i ostavi prostor za sebe."}
-                </p>
+              {view === "meals" && (
+                <p>Tvoj dnevnik obroka, u tvom ritmu.</p>
+              )}
+              {view === "today" && (
+                <p>Jednostavan pregled malih koraka za danas.</p>
               )}
             </div>
             <div className="date-picker">
@@ -426,6 +424,24 @@ function Dashboard({ user }: { user: User }) {
               </button>
             </div>
           </section>
+          {view === "today" && (
+            <nav className="home-actions" aria-label="Brze radnje">
+              <button className="home-action primary-action" onClick={() => openWater()}>
+                <GlassWater size={17} />
+                Unesi vodu
+              </button>
+              <button className="home-action" onClick={() => setView("meals")}>
+                <Leaf size={17} />
+                Zabeleži obrok
+                <ArrowUpRight size={15} />
+              </button>
+              <button className="home-action" onClick={() => setView("tasks")}>
+                <CircleCheck size={17} />
+                Otvori zadatke
+                <ArrowUpRight size={15} />
+              </button>
+            </nav>
+          )}
           {(view === "today" || view === "tasks") && (
             <Tasks
               key={view}
@@ -540,7 +556,6 @@ function Dashboard({ user }: { user: User }) {
                         </small>
                       )}
                     </section>
-                    <WaterStats date={date} timezone={user.timezone} />
                   </div>
                   <section className="panel entries-card">
                     <div className="card-top">

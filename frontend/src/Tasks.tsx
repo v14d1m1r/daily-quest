@@ -13,6 +13,7 @@ import { api } from "./api";
 import { filterTasks, type Task, type Period } from "./taskFilters";
 type List = { id: string; name: string };
 const priorities = { low: "Nizak", normal: "Normalan", high: "Visok" };
+const recurrenceLabels = { none: "Ne ponavlja se", daily: "Dnevno", weekly: "Nedeljno", monthly: "Mesečno" };
 const labelDate = (date: string) =>
   new Date(date + "T12:00:00Z").toLocaleDateString("sr-Latn-RS", {
     day: "numeric",
@@ -39,6 +40,11 @@ export function Tasks({
   const [editing, setEditing] = useState<Task | null | undefined>();
   const [listEditing, setListEditing] = useState<List | null | undefined>();
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
   const tasks = useQuery({
     queryKey: ["tasks"],
     queryFn: () => api<Task[]>("/tasks"),
@@ -331,6 +337,9 @@ export function Tasks({
                     {lists.data?.find((l) => l.id === task.list_id)?.name ??
                       "Bez liste"}
                   </span>
+                  {task.recurrence !== "none" && (
+                    <span>Ponavlja se: {recurrenceLabels[task.recurrence]}</span>
+                  )}
                   <span
                     className={
                       !task.completed && task.due_date && task.due_date < today
@@ -372,7 +381,6 @@ export function Tasks({
       {editing !== undefined && (
         <TaskForm
           task={editing}
-          date={date}
           lists={lists.data ?? []}
           initialList={selected?.id ?? ""}
           onClose={() => setEditing(undefined)}
@@ -442,14 +450,12 @@ function Dialog({
 }
 function TaskForm({
   task,
-  date,
   lists,
   initialList,
   onClose,
   onSaved,
 }: {
   task: Task | null;
-  date: string;
   lists: List[];
   initialList: string;
   onClose: () => void;
@@ -476,6 +482,7 @@ function TaskForm({
             priority: f.get("priority"),
             list_id: f.get("list_id") || null,
             due_date: f.get("due_date") || null,
+            recurrence: f.get("recurrence"),
           });
         }}
       >
@@ -522,10 +529,19 @@ function TaskForm({
               type="date"
               min="1970-01-01"
               max="9999-12-31"
-              defaultValue={task ? (task.due_date ?? "") : date}
+              defaultValue={task?.due_date ?? ""}
             />
           </label>
         </div>
+        <label>
+          Ponavljanje
+          <select name="recurrence" defaultValue={task?.recurrence ?? "none"}>
+            {Object.entries(recurrenceLabels).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <p className="timezone">Novi zadatak se pravi kada označiš ovaj kao završen.</p>
         <p className="timezone">
           Obriši datum za zadatak bez roka. Takvi zadaci su u pregledu „Sve“.
         </p>

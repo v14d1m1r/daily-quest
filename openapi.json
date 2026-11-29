@@ -1355,6 +1355,11 @@
             "type": "string",
             "format": "date",
             "nullable": true
+          },
+          "recurrence": {
+            "type": "string",
+            "enum": ["none", "daily", "weekly", "monthly"],
+            "default": "none"
           }
         }
       },
@@ -1367,7 +1372,8 @@
           "notes",
           "priority",
           "due_date",
-          "completed"
+          "completed",
+          "recurrence"
         ],
         "properties": {
           "id": {
@@ -1404,6 +1410,10 @@
           },
           "completed": {
             "type": "boolean"
+          },
+          "recurrence": {
+            "type": "string",
+            "enum": ["none", "daily", "weekly", "monthly"]
           }
         }
       },
