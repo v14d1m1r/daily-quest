@@ -956,6 +956,10 @@ form .primary {
   grid-template-columns: 1.2fr 1fr;
   gap: 15px;
 }
+.clear-task-date {
+  margin-top: 7px;
+  font-size: 13px;
+}
 .timezone {
   display: block;
   color: #9aa49e;
@@ -1561,22 +1565,39 @@ textarea:focus-visible {
 }
 .task-periods {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   margin: 24px 0 15px;
+  padding: 2px 1px 5px;
+  scrollbar-width: none;
+}
+.task-periods::-webkit-scrollbar {
+  display: none;
 }
 .task-periods button {
-  border: 0;
-  background: #f4f6f5;
-  border-radius: 7px;
-  padding: 9px 12px;
-  font-size: 15px;
-  color: #7c8780;
+  flex: 0 0 auto;
+  min-height: 38px;
+  border: 1px solid #e3e9e5;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #68766e;
+  transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.task-periods button:hover:not(:disabled) {
+  border-color: #b9cbbf;
+  background: #f6f9f7;
+  transform: translateY(-1px);
 }
 .task-periods .selected {
-  background: #e4eee7;
-  color: #42735a;
+  border-color: #39715d;
+  background: #39715d;
+  color: #fff;
   font-weight: 600;
+  box-shadow: 0 2px 5px #21493624;
 }
 .task-filters {
   display: flex;
@@ -1661,6 +1682,15 @@ textarea:focus-visible {
 .tasks-card > .notice {
   margin-top: 16px;
 }
+.compact-task-more {
+  margin-top: 4px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--green);
+  font-weight: 600;
+}
 @media (max-width: 520px) {
   .tasks-card {
     padding: 21px 18px;
@@ -1682,11 +1712,12 @@ textarea:focus-visible {
     gap: 8px;
   }
   .task-periods {
-    gap: 4px;
+    gap: 7px;
   }
   .task-periods button {
-    padding: 8px;
-    font-size: 13px;
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 12px;
   }
   .sidebar nav {
     gap: 4px;
@@ -1809,6 +1840,20 @@ textarea:focus-visible {
 [data-theme="dark"] :is(.nav-item.active, .task-periods .selected) {
   background: #2a4138;
   color: #b2dac3;
+}
+[data-theme="dark"] .task-periods button {
+  background: #202b31;
+  border-color: #3b494f;
+  color: #b5c0c5;
+}
+[data-theme="dark"] .task-periods button:hover:not(:disabled) {
+  background: #29363c;
+  border-color: #587065;
+}
+[data-theme="dark"] .task-periods .selected {
+  background: #2a4138;
+  border-color: #527864;
+  color: #c1e4d1;
 }
 [data-theme="dark"] :is(.small-note, .trend-icon) {
   background: #28382e;

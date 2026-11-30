@@ -8,6 +8,7 @@ import {
   Check,
   CircleCheck,
   LoaderCircle,
+  ArrowUpRight,
 } from "lucide-react";
 import { api } from "./api";
 import { filterTasks, type Task, type Period } from "./taskFilters";
@@ -25,10 +26,12 @@ export function Tasks({
   date,
   today,
   compact = false,
+  onViewAll,
 }: {
   date: string;
   today: string;
   compact?: boolean;
+  onViewAll?: () => void;
 }) {
   const cache = useQueryClient();
   const [period, setPeriod] = useState<Period>("day");
@@ -59,9 +62,14 @@ export function Tasks({
     setNotice(message);
   }
   const change = useMutation({
-    mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
+    mutationFn: ({ id, completed }: { id: string; completed: boolean; repeats: boolean }) =>
       api(`/tasks/${id}/completion`, "PUT", { completed }),
-    onSuccess: () => refresh("Status zadatka je sačuvan."),
+    onSuccess: (_data, variables) =>
+      refresh(
+        variables.completed && variables.repeats
+          ? "Zadatak je završen. Sledeće ponavljanje je dodato."
+          : "Status zadatka je sačuvan.",
+      ),
   });
   const remove = useMutation({
     mutationFn: (id: string) => api(`/tasks/${id}`, "DELETE"),
@@ -81,8 +89,9 @@ export function Tasks({
     compact ? "day" : period,
     compact ? "all" : list,
     compact ? "open" : status,
-    compact ? {} : { search, priority, sort, today },
+    compact ? { sort: "priority" } : { search, priority, sort, today },
   );
+  const displayed = compact ? visible.slice(0, 3) : visible;
   const scope = filterTasks(
     tasks.data ?? [],
     date,
@@ -135,8 +144,8 @@ export function Tasks({
             {(
               [
                 ["day", date === today ? "Danas" : "Izabrani dan"],
-                ["week", "Nedelja"],
-                ["month", "Mesec"],
+                ["week", "7 dana"],
+                ["month", "Mesec dana"],
                 ["overdue", "Kasne"],
                 ["undated", "Bez roka"],
                 ["all", "Sve"],
@@ -312,7 +321,7 @@ export function Tasks({
         </div>
       ) : (
         <div className="task-rows">
-          {visible.map((task) => (
+          {displayed.map((task) => (
             <article
               key={task.id}
               className={`task-row ${task.completed ? "completed" : ""}`}
@@ -324,7 +333,11 @@ export function Tasks({
                 disabled={change.isPending}
                 aria-label={`${task.completed ? "Vrati u nezavršene" : "Završi"}: ${task.title}`}
                 onChange={(e) =>
-                  change.mutate({ id: task.id, completed: e.target.checked })
+                  change.mutate({
+                    id: task.id,
+                    completed: e.target.checked,
+                    repeats: task.recurrence !== "none",
+                  })
                 }
               />
               <div className="task-body">
@@ -377,6 +390,12 @@ export function Tasks({
             </article>
           ))}
         </div>
+      )}
+      {compact && visible.length > displayed.length && onViewAll && (
+        <button className="text-button compact-task-more" onClick={onViewAll}>
+          Prikaži sve zadatke ({visible.length})
+          <ArrowUpRight size={16} />
+        </button>
       )}
       {editing !== undefined && (
         <TaskForm
@@ -522,16 +541,30 @@ function TaskForm({
               ))}
             </select>
           </label>
-          <label>
-            Rok <span className="optional">opciono</span>
-            <input
-              name="due_date"
-              type="date"
-              min="1970-01-01"
-              max="9999-12-31"
-              defaultValue={task?.due_date ?? ""}
-            />
-          </label>
+          <div className="date-field">
+            <label>
+              Rok <span className="optional">opciono</span>
+              <input
+                name="due_date"
+                type="date"
+                min="1970-01-01"
+                max="9999-12-31"
+                defaultValue={task?.due_date ?? ""}
+              />
+            </label>
+            {task?.due_date && (
+              <button
+                type="button"
+                className="text-button clear-task-date"
+                onClick={(e) => {
+                  const input = e.currentTarget.parentElement?.querySelector<HTMLInputElement>('input[name="due_date"]');
+                  if (input) input.value = "";
+                }}
+              >
+                Ukloni rok
+              </button>
+            )}
+          </div>
         </div>
         <label>
           Ponavljanje

@@ -2,7 +2,8 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Tasks } from "./Tasks";
 import { api, ApiError } from "./api";
 import { Meals } from "./Meals";
-import React, { useState } from "react";
+import { WaterStats } from "./WaterStats";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   QueryClient,
@@ -233,6 +234,11 @@ function Dashboard({ user }: { user: User }) {
   const [modal, setModal] = useState<"water" | "settings" | null>(null);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
   const summary = useQuery({
     queryKey: ["water", date, user.timezone],
     queryFn: () => api<Summary>(`/water/summary?date=${date}`),
@@ -448,6 +454,7 @@ function Dashboard({ user }: { user: User }) {
               date={date}
               today={today}
               compact={view === "today"}
+              onViewAll={() => setView("tasks")}
             />
           )}
           <ErrorMessage
@@ -647,6 +654,9 @@ function Dashboard({ user }: { user: User }) {
                       </div>
                     )}
                   </section>
+                  {view === "water" && (
+                    <WaterStats date={date} timezone={user.timezone} />
+                  )}
                 </div>
                 <div className="bottom-note">
                   <Leaf size={18} />

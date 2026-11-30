@@ -29,6 +29,11 @@ export function Meals({ date, timezone }: { date: string; timezone: string }) {
   const cache = useQueryClient();
   const [editing, setEditing] = useState<Meal | null | undefined>(undefined);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
   const meals = useQuery({
     queryKey: ["meals", date, timezone],
     queryFn: () => api<Meal[]>(`/meals?date=${date}`),
