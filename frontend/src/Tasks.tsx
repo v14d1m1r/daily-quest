@@ -22,19 +22,30 @@ const labelDate = (date: string) =>
     year: "numeric",
     timeZone: "UTC",
   });
+const labelCompletion = (value: string, timezone: string) =>
+  new Intl.DateTimeFormat("sr-Latn-RS", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: timezone,
+  }).format(new Date(value));
 export function Tasks({
   date,
   today,
+  timezone,
   compact = false,
   onViewAll,
 }: {
   date: string;
   today: string;
+  timezone: string;
   compact?: boolean;
   onViewAll?: () => void;
 }) {
   const cache = useQueryClient();
-  const [period, setPeriod] = useState<Period>("day");
+  const [period, setPeriod] = useState<Period>("all");
   const [list, setList] = useState("all");
   const [status, setStatus] = useState("open");
   const [search, setSearch] = useState("");
@@ -364,6 +375,11 @@ export function Tasks({
                       ? `${!task.completed && task.due_date < today ? "Kasni · " : ""}${labelDate(task.due_date)}`
                       : "Bez roka"}
                   </span>
+                  {task.completed && task.completed_at && (
+                    <time className="task-completed-date" dateTime={task.completed_at}>
+                      Završeno {labelCompletion(task.completed_at, timezone)}
+                    </time>
+                  )}
                 </div>
                 {task.notes && <p className="meal-notes">{task.notes}</p>}
               </div>

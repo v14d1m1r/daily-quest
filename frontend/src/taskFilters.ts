@@ -7,6 +7,7 @@ export type Task = {
   due_date: string | null;
   completed: boolean;
   recurrence: "none" | "daily" | "weekly" | "monthly";
+  completed_at: string | null;
 };
 export type Period = "day" | "week" | "month" | "all" | "overdue" | "undated";
 export type TaskOptions = {
@@ -47,6 +48,11 @@ export function filterTasks(
         (!options.priority ||
           options.priority === "all" ||
           t.priority === options.priority) &&
+        !(period === "day" &&
+          t.completed &&
+          t.recurrence &&
+          t.recurrence !== "none" &&
+          t.due_date === date) &&
         (list === "all" ||
           (list === "none" ? t.list_id === null : t.list_id === list)) &&
         (status === "all" ||

@@ -33,7 +33,7 @@ export function ThemeToggle() {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     document
-      .querySelector('meta[name="theme-color"]')
+      .querySelector('meta#theme-color')
       ?.setAttribute("content", theme === "dark" ? "#151c20" : "#f6f7f9");
   }, [theme]);
   const label = theme === "dark" ? "Uključi svetlu temu" : "Uključi tamnu temu";

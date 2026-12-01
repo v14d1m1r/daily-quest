@@ -453,6 +453,7 @@ function Dashboard({ user }: { user: User }) {
               key={view}
               date={date}
               today={today}
+              timezone={user.timezone}
               compact={view === "today"}
               onViewAll={() => setView("tasks")}
             />
@@ -658,13 +659,15 @@ function Dashboard({ user }: { user: User }) {
                     <WaterStats date={date} timezone={user.timezone} />
                   )}
                 </div>
-                <div className="bottom-note">
-                  <Leaf size={18} />
-                  <span>
-                    Ne mora sve odjednom. Dovoljna je jedna dobra navika danas.
-                  </span>
-                  <span className="version">DAILY QUEST / 01</span>
-                </div>
+                {view === "water" && (
+                  <div className="bottom-note">
+                    <Leaf size={18} />
+                    <span>
+                      Ne mora sve odjednom. Dovoljna je jedna dobra navika danas.
+                    </span>
+                    <span className="version">DAILY QUEST / 01</span>
+                  </div>
+                )}
               </>
             ))}
           {(view === "today" || view === "meals") && (

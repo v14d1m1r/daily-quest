@@ -1373,7 +1373,8 @@
           "priority",
           "due_date",
           "completed",
-          "recurrence"
+          "recurrence",
+          "completed_at"
         ],
         "properties": {
           "id": {
@@ -1414,6 +1415,11 @@
           "recurrence": {
             "type": "string",
             "enum": ["none", "daily", "weekly", "monthly"]
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },

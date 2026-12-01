@@ -9,6 +9,7 @@ pub struct Task {
     due_date: Option<NaiveDate>,
     completed: bool,
     recurrence: String,
+    completed_at: Option<DateTime<Utc>>,
 }
 #[derive(Deserialize)]
 pub struct Input {
@@ -82,7 +83,7 @@ fn db_error(e: sqlx::Error) -> Error {
 }
 pub async fn list(State(app): State<App>, h: HeaderMap) -> Result<Json<Vec<Task>>> {
     let u = current(&app, &h).await?;
-    Ok(Json(sqlx::query_as::<_,Task>("SELECT id,list_id,title,notes,priority,due_date,completed,recurrence FROM tasks WHERE user_id=$1 ORDER BY created_at DESC,id").bind(u.id).fetch_all(&app.db).await?))
+    Ok(Json(sqlx::query_as::<_,Task>("SELECT id,list_id,title,notes,priority,due_date,completed,recurrence,completed_at FROM tasks WHERE user_id=$1 ORDER BY created_at DESC,id").bind(u.id).fetch_all(&app.db).await?))
 }
 pub async fn add(
     State(app): State<App>,
@@ -91,7 +92,7 @@ pub async fn add(
 ) -> Result<(StatusCode, Json<Task>)> {
     let u = current(&app, &h).await?;
     let i = i.validate()?;
-    Ok((StatusCode::CREATED,Json(sqlx::query_as::<_,Task>("INSERT INTO tasks(id,user_id,list_id,title,notes,priority,due_date,recurrence) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,list_id,title,notes,priority,due_date,completed,recurrence").bind(Uuid::new_v4()).bind(u.id).bind(i.list_id).bind(i.title).bind(i.notes).bind(i.priority).bind(i.due_date).bind(i.recurrence).fetch_one(&app.db).await.map_err(db_error)?)))
+    Ok((StatusCode::CREATED,Json(sqlx::query_as::<_,Task>("INSERT INTO tasks(id,user_id,list_id,title,notes,priority,due_date,recurrence) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,list_id,title,notes,priority,due_date,completed,recurrence,completed_at").bind(Uuid::new_v4()).bind(u.id).bind(i.list_id).bind(i.title).bind(i.notes).bind(i.priority).bind(i.due_date).bind(i.recurrence).fetch_one(&app.db).await.map_err(db_error)?)))
 }
 pub async fn edit(
     State(app): State<App>,
@@ -101,7 +102,7 @@ pub async fn edit(
 ) -> Result<Json<Task>> {
     let u = current(&app, &h).await?;
     let i = i.validate()?;
-    Ok(Json(sqlx::query_as::<_,Task>("UPDATE tasks SET list_id=$1,title=$2,notes=$3,priority=$4,due_date=$5,recurrence=$6 WHERE id=$7 AND user_id=$8 RETURNING id,list_id,title,notes,priority,due_date,completed,recurrence").bind(i.list_id).bind(i.title).bind(i.notes).bind(i.priority).bind(i.due_date).bind(i.recurrence).bind(id).bind(u.id).fetch_optional(&app.db).await.map_err(db_error)?.ok_or_else(missing)?))
+    Ok(Json(sqlx::query_as::<_,Task>("UPDATE tasks SET list_id=$1,title=$2,notes=$3,priority=$4,due_date=$5,recurrence=$6 WHERE id=$7 AND user_id=$8 RETURNING id,list_id,title,notes,priority,due_date,completed,recurrence,completed_at").bind(i.list_id).bind(i.title).bind(i.notes).bind(i.priority).bind(i.due_date).bind(i.recurrence).bind(id).bind(u.id).fetch_optional(&app.db).await.map_err(db_error)?.ok_or_else(missing)?))
 }
 pub async fn complete(
     State(app): State<App>,
@@ -115,7 +116,7 @@ pub async fn complete(
         .bind(id).bind(u.id).fetch_optional(&mut *tx).await?.ok_or_else(missing)?;
     let (list_id, title, notes, priority, due_date, was_completed, recurrence) = current;
     if was_completed != i.completed {
-        sqlx::query("UPDATE tasks SET completed=$1 WHERE id=$2 AND user_id=$3")
+        sqlx::query("UPDATE tasks SET completed=$1,completed_at=CASE WHEN $1 THEN now() ELSE NULL END WHERE id=$2 AND user_id=$3")
             .bind(i.completed)
             .bind(id)
             .bind(u.id)
@@ -134,7 +135,7 @@ pub async fn complete(
                 .execute(&mut *tx).await.map_err(db_error)?;
         }
     }
-    let task = sqlx::query_as::<_,Task>("SELECT id,list_id,title,notes,priority,due_date,completed,recurrence FROM tasks WHERE id=$1 AND user_id=$2")
+    let task = sqlx::query_as::<_,Task>("SELECT id,list_id,title,notes,priority,due_date,completed,recurrence,completed_at FROM tasks WHERE id=$1 AND user_id=$2")
         .bind(id).bind(u.id).fetch_one(&mut *tx).await?;
     tx.commit().await?;
     Ok(Json(task))
